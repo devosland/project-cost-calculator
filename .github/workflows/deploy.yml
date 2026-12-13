@@ -38,7 +38,7 @@ jobs:
             # otherwise set -e would exit before the cleanup and the file would
             # stay dirty — causing duplicate ports: on the next deploy.
             trap 'git checkout -- docker-compose.yml' EXIT
-            sed -i '/restart: unless-stopped/a\    ports:\n      - "3002:80"' docker-compose.yml
+            sed -i '/restart: unless-stopped/a\    ports:\n      - "172.17.0.1:3002:80"' docker-compose.yml
 
             echo "=== Building and starting container ==="
             docker compose up -d --build --force-recreate
@@ -50,7 +50,7 @@ jobs:
             ATTEMPT=1
             HTTP_CODE=""
             until [ "$ATTEMPT" -gt "$MAX_ATTEMPTS" ]; do
-              HTTP_CODE=$(curl -s -o /dev/null -w '%{http_code}' --connect-timeout 2 --max-time 5 http://localhost:3002 || true)
+              HTTP_CODE=$(curl -s -o /dev/null -w '%{http_code}' --connect-timeout 2 --max-time 5 http://172.17.0.1:3002 || true)
               if [ "$HTTP_CODE" = "200" ] || [ "$HTTP_CODE" = "304" ]; then
                 echo "OK: Health check passed ($HTTP_CODE)"
                 break
